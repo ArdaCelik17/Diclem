@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sürpriz</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, #2a003f 0%, #12001f 45%, #000000 100%);
+      font-family: Arial, sans-serif;
+      position: relative;
+    }
+
+    body.shake {
+      animation: screenShake 0.45s ease-in-out 2;
+    }
+
+    @keyframes screenShake {
+      0% { transform: translate(0, 0); }
+      20% { transform: translate(-3px, 2px); }
+      40% { transform: translate(3px, -2px); }
+      60% { transform: translate(-2px, -3px); }
+      80% { transform: translate(2px, 3px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    button {
+      padding: 18px 35px;
+      font-size: 24px;
+      cursor: pointer;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(45deg, #ff4d88, #ff99cc);
+      color: white;
+      box-shadow: 0 0 20px rgba(255, 105, 180, 0.5);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      z-index: 20;
+    }
+
+    button:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 30px rgba(255, 105, 180, 0.9);
+    }
+
+    .message-wrapper {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .message-wrapper.show {
+      display: flex;
+    }
+
+    .message-box {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 700px;
+      max-width: 90vw;
+      height: 320px;
+    }
+
+    .message {
+      position: absolute;
+      text-align: center;
+      font-size: 58px;
+      font-weight: bold;
+      line-height: 1.2;
+      padding: 20px;
+      z-index: 12;
+      text-shadow:
+        0 0 10px rgba(255,255,255,0.85),
+        0 0 20px rgba(255,105,180,0.85),
+        0 0 40px rgba(255,0,128,0.7);
+      animation: pulse 1.6s infinite ease-in-out, rainbow 3s infinite linear;
+    }
+
+    @keyframes pulse {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes rainbow {
+      0%   { color: #ff4d6d; }
+      20%  { color: #ffd166; }
+      40%  { color: #7bff7b; }
+      60%  { color: #66ccff; }
+      80%  { color: #d291ff; }
+      100% { color: #ff4d6d; }
+    }
+
+    .orbit {
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      animation: rotateOrbit 8s linear infinite;
+      z-index: 11;
+    }
+
+    .orbit.reverse {
+      width: 430px;
+      height: 430px;
+      animation: rotateOrbitReverse 11s linear infinite;
+    }
+
+    @keyframes rotateOrbit {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    @keyframes rotateOrbitReverse {
+      from { transform: rotate(360deg); }
+      to   { transform: rotate(0deg); }
+    }
+
+    .orbit-heart {
+      position: absolute;
+      font-size: 30px;
+      filter: drop-shadow(0 0 10px rgba(255, 100, 180, 0.8));
+      animation: heartbeat 1.4s infinite ease-in-out;
+    }
+
+    .orbit-heart.small {
+      font-size: 22px;
+      opacity: 0.9;
+    }
+
+    @keyframes heartbeat {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.25); }
+      100% { transform: scale(1); }
+    }
+
+    .top    { top: -10px; left: 50%; transform: translateX(-50%); }
+    .right  { right: -10px; top: 50%; transform: translateY(-50%); }
+    .bottom { bottom: -10px; left: 50%; transform: translateX(-50%); }
+    .left   { left: -10px; top: 50%; transform: translateY(-50%); }
+
+    .top-left     { top: 20px; left: 20px; }
+    .top-right    { top: 20px; right: 20px; }
+    .bottom-left  { bottom: 20px; left: 20px; }
+    .bottom-right { bottom: 20px; right: 20px; }
+
+    .firework {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: explode 1s ease-out forwards;
+      z-index: 5;
+    }
+
+    @keyframes explode {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--x), var(--y)) scale(0.3);
+        opacity: 0;
+      }
+    }
+
+    .heart-rain {
+      position: absolute;
+      top: -40px;
+      font-size: 22px;
+      opacity: 0.9;
+      animation: fall linear forwards;
+      pointer-events: none;
+      z-index: 4;
+      text-shadow: 0 0 12px rgba(255, 80, 150, 0.8);
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(0) scale(0.8) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(110vh) scale(1.2) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .message {
+        font-size: 36px;
+      }
+
+      .message-box {
+        width: 90vw;
+        height: 260px;
+      }
+
+      .orbit {
+        width: 240px;
+        height: 240px;
+      }
+
+      .orbit.reverse {
+        width: 300px;
+        height: 300px;
+      }
+
+      .orbit-heart {
+        font-size: 24px;
+      }
+
+      .orbit-heart.small {
+        font-size: 18px;
+      }
+
+      button {
+        font-size: 20px;
+        padding: 16px 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button id="loveButton">Buraya Tıkla ❤︎</button>
+
+  <div id="messageWrapper" class="message-wrapper">
+    <div class="message-box">
+      <div class="orbit">
+        <div class="orbit-heart top">❤</div>
+        <div class="orbit-heart right">❤</div>
+        <div class="orbit-heart bottom">❤</div>
+        <div class="orbit-heart left">❤</div>
+      </div>
+
+      <div class="orbit reverse">
+        <div class="orbit-heart small top-left">❤</div>
+        <div class="orbit-heart small top-right">❤</div>
+        <div class="orbit-heart small bottom-left">❤</div>
+        <div class="orbit-heart small bottom-right">❤</div>
+      </div>
+
+      <div class="message">Bebeğim Seni Çok Seviyorum</div>
+    </div>
+  </div>
+
+  <script>
+    const button = document.getElementById("loveButton");
+    const messageWrapper = document.getElementById("messageWrapper");
+
+    let fireworkInterval;
+    let heartRainInterval;
+    let shakeInterval;
+
+    button.addEventListener("click", () => {
+      button.style.display = "none";
+      messageWrapper.classList.add("show");
+
+      triggerShake();
+
+      fireworkInterval = setInterval(() => {
+        createFireworkBurst(
+          Math.random() * window.innerWidth,
+          Math.random() * window.innerHeight
+        );
+      }, 450);
+
+      heartRainInterval = setInterval(() => {
+        createHeartRain();
+      }, 180);
+
+      shakeInterval = setInterval(() => {
+        triggerShake();
+      }, 3500);
+    });
+
+    function triggerShake() {
+      document.body.classList.remove("shake");
+      void document.body.offsetWidth;
+      document.body.classList.add("shake");
+
+      setTimeout(() => {
+        document.body.classList.remove("shake");
+      }, 900);
+    }
+
+    function createFireworkBurst(x, y) {
+      const colors = ["#ff4d6d", "#ffd166", "#06d6a0", "#118ab2", "#c77dff", "#ffffff", "#ff8fab"];
+
+      for (let i = 0; i < 32; i++) {
+        const particle = document.createElement("div");
+        particle.classList.add("firework");
+
+        const angle = Math.random() * Math.PI * 2;
+        const distance = Math.random() * 120 + 30;
+        const moveX = Math.cos(angle) * distance + "px";
+        const moveY = Math.sin(angle) * distance + "px";
+
+        const color = colors[Math.floor(Math.random() * colors.length)];
+
+        particle.style.left = x + "px";
+        particle.style.top = y + "px";
+        particle.style.background = color;
+        particle.style.boxShadow = `0 0 14px ${color}`;
+        particle.style.setProperty("--x", moveX);
+        particle.style.setProperty("--y", moveY);
+
+        document.body.appendChild(particle);
+
+        setTimeout(() => {
+          particle.remove();
+        }, 1000);
+      }
+    }
+
+    function createHeartRain() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart-rain");
+      heart.innerHTML = "❤";
+
+      const left = Math.random() * window.innerWidth;
+      const size = Math.random() * 20 + 14;
+      const duration = Math.random() * 3 + 4;
+
+      const colors = ["#ff4d6d", "#ff85a1", "#ff99cc", "#ffd6e0", "#ff5c8a"];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+
+      heart.style.left = left + "px";
+      heart.style.fontSize = size + "px";
+      heart.style.color = color;
+      heart.style.animationDuration = duration + "s";
+
+      document.body.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, duration * 1000);
+    }
+  </script>
+
+</body>
+</html>
